@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 — 2026-12-16
+
+- **Add:** `claude-fable-5-2` in the bundled model snapshot, regenerated from pi 1.10.0's Anthropic catalog, so listing it in `enabledModels` or `--model` no longer warns "No models match pattern". The snapshot also picks up pi's current prices and thinking levels, and drops `claude-sonnet-4-5`, which pi 1.10.0 no longer lists.
+- **Change:** requires `@anthropic-ai/claude-agent-sdk` ^0.3.350 (bundled Claude Code 2.1.350). Claude Code before 2.1.321 does not support Claude Fable 5.2.
+- **Tests:** import `Type` from `typebox`; pi-ai 1.10.0 no longer re-exports it.
+
 ## 0.2.4 — 2026-10-16
 
 - **Change:** divergence now uses the Agent SDK's native session operations. Claude Code sessions record the transcript-entry uuid streamed with each assistant message, anchors persist that uuid, and a diverged or restarted conversation is copied with `forkSession` up to the anchored entry before the fork is resumed — instead of resuming the source session at a uuid found by scanning Claude Code's transcript files. Anchors persisted by older versions still resolve through that scan, and if forking fails the provider falls back to resuming the source session at the anchor.

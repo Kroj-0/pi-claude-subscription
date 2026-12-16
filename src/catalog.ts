@@ -17,9 +17,9 @@ export const CATALOG = [
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"xhigh": "xhigh",
-			"max": "max"
+			"max": "max",
+			"off": null
 		}
 	},
 	{
@@ -39,9 +39,31 @@ export const CATALOG = [
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"xhigh": "xhigh",
-			"max": "max"
+			"max": "max",
+			"off": null
+		}
+	},
+	{
+		"id": "claude-fable-5-2",
+		"name": "Claude Fable 5.2",
+		"reasoning": true,
+		"input": [
+			"text",
+			"image"
+		],
+		"cost": {
+			"input": 8,
+			"output": 40,
+			"cacheRead": 0.2,
+			"cacheWrite": 10
+		},
+		"contextWindow": 1000000,
+		"maxTokens": 128000,
+		"thinkingLevelMap": {
+			"xhigh": "xhigh",
+			"max": "max",
+			"off": null
 		}
 	},
 	{
@@ -87,7 +109,6 @@ export const CATALOG = [
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"minimal": null,
 			"low": "low",
 			"medium": "medium",
@@ -192,7 +213,6 @@ export const CATALOG = [
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"xhigh": "xhigh",
 			"max": "max"
 		}
@@ -214,31 +234,14 @@ export const CATALOG = [
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"minimal": null,
 			"low": "low",
 			"medium": "medium",
 			"high": "high",
 			"xhigh": "xhigh",
-			"max": "max"
+			"max": "max",
+			"off": null
 		}
-	},
-	{
-		"id": "claude-sonnet-4-5",
-		"name": "Claude Sonnet 4.5 (latest)",
-		"reasoning": true,
-		"input": [
-			"text",
-			"image"
-		],
-		"cost": {
-			"input": 3,
-			"output": 15,
-			"cacheRead": 0.3,
-			"cacheWrite": 3.75
-		},
-		"contextWindow": 1000000,
-		"maxTokens": 64000
 	},
 	{
 		"id": "claude-sonnet-4-6",
@@ -292,19 +295,19 @@ export const CATALOG = [
 		"cost": {
 			"input": 2,
 			"output": 10,
-			"cacheRead": 0.2,
+			"cacheRead": 0.1,
 			"cacheWrite": 2.5
 		},
 		"contextWindow": 1000000,
 		"maxTokens": 128000,
 		"thinkingLevelMap": {
-			"off": null,
 			"minimal": null,
 			"low": "low",
 			"medium": "medium",
 			"high": "high",
 			"xhigh": "xhigh",
-			"max": "max"
+			"max": "max",
+			"off": null
 		}
 	}
 ] as const;

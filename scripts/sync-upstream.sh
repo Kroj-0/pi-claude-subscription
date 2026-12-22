@@ -5,11 +5,14 @@
 # Works in a temporary worktree, so the local checkout is left alone unless it sits unmodified on
 # the old origin/main. Exit 0: up to date or pushed. Exit 1: conflict or failing checks (nothing pushed).
 set -euo pipefail
-UPSTREAM=https://github.com/jkeskikangas/pi-claude-subscription.git
+UPSTREAM=${SYNC_UPSTREAM:-https://github.com/jkeskikangas/pi-claude-subscription.git}
 BUMP_MSG="fork: bump Claude Agent SDK"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
 cd "$REPO"
+# The worktree sits outside the repo, so pin the repo's identity for the rebase and bump commits.
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-$(git config user.name)}" GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-$(git config user.email)}"
+export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 git fetch -q origin main
 git fetch -q "$UPSTREAM" main
 upstream=$(git rev-parse FETCH_HEAD)
@@ -21,8 +24,10 @@ trap cleanup EXIT
 git worktree add -q --detach "$work" "$base"
 cd "$work"
 
-[ "$(git log -1 --format=%s)" = "$BUMP_MSG" ] && git reset -q --hard HEAD~1
-if ! git rebase -q "$upstream" >/dev/null 2>&1; then
+# Rebase onto upstream, dropping the previous bump commit wherever it sits.
+export BUMP_MSG
+if ! GIT_SEQUENCE_EDITOR='perl -i -ne '\''print unless /^pick \S+ (?:# )?\Q$ENV{BUMP_MSG}\E$/'\''' \
+	git rebase -q -i "$upstream" >/dev/null 2>&1; then
 	git rebase --abort || true
 	echo "sync: conflict rebasing onto upstream $(git rev-parse --short "$upstream"); resolve by hand in $REPO"
 	exit 1

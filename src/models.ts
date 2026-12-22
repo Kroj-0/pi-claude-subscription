@@ -33,6 +33,12 @@ export function anthropicChatModels(models: readonly (CatalogModel & { provider:
 	return models.filter((m) => m.provider === "anthropic" && (m.type === undefined || m.type === "chat"));
 }
 
+/** Models to register at load: pi's built-in Anthropic catalog when readable, else the bundled snapshot. */
+export function startupModels(builtin: readonly (CatalogModel & { provider: string; type?: string })[] | undefined): ProviderChatModelConfig[] {
+	const live = builtin ? anthropicChatModels(builtin) : [];
+	return live.length ? claudeModels(live) : claudeModels();
+}
+
 const EFFORTS = new Set(["low", "medium", "high", "xhigh", "max"]);
 
 /**

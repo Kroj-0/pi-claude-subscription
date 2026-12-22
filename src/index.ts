@@ -1,7 +1,7 @@
 import { appendFileSync } from "node:fs";
 import { type ExtensionAPI, getAgentDir, getDocsPath, getExamplesPath, getReadmePath } from "@earendil-works/pi-coding-agent";
 import { resolveConfig } from "./config.ts";
-import { anthropicChatModels, claudeModels } from "./models.ts";
+import { anthropicChatModels, claudeModels, startupModels } from "./models.ts";
 import { applyClaudePrompt } from "./prompt.ts";
 import { API, ClaudeSdkProvider } from "./provider.ts";
 
@@ -12,7 +12,7 @@ export const PROVIDER = "claude-sdk";
  * Code login (Pro/Max subscription). pi keeps its own agent loop, tools, prompt and compaction;
  * Claude Code is used only as the authenticated model transport.
  */
-export default function (pi: ExtensionAPI) {
+export default async function (pi: ExtensionAPI) {
 	const config = resolveConfig({ cwd: process.cwd(), agentDir: getAgentDir(), env: process.env });
 	const debugPath = process.env.PI_CLAUDE_SDK_DEBUG;
 	const provider = new ClaudeSdkProvider({
@@ -32,17 +32,20 @@ export default function (pi: ExtensionAPI) {
 			models,
 			streamSimple: provider.streamSimple,
 		});
-	register();
+	// Offer every chat model of the running pi's Anthropic catalog from startup, so `enabledModels`
+	// and the scoped /model list see models newer than the bundled snapshot.
+	let current = startupModels(await builtinAnthropicModels());
+	register(current);
 
-	// Pick up Claude models newer than the bundled snapshot from pi's own catalog.
+	// Pick up Claude models newer than the startup list from pi's live registry (remote catalog).
 	let refreshed = false;
 	pi.on("session_start", (_event, ctx) => {
 		if (refreshed) return;
 		refreshed = true;
 		try {
 			const live = anthropicChatModels(ctx.modelRegistry.getAll());
-			const known = new Set(claudeModels().map((m) => m.id));
-			if (live.some((m) => !/-\d{8}$/.test(m.id) && !known.has(m.id))) register(claudeModels(live));
+			const known = new Set(current.map((m) => m.id));
+			if (live.some((m) => !/-\d{8}$/.test(m.id) && !known.has(m.id))) register((current = claudeModels(live)));
 		} catch {
 			// The snapshot stays registered.
 		}
@@ -53,4 +56,14 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("session_shutdown", () => provider.shutdown());
 	process.once("exit", () => provider.shutdown());
+}
+
+/** pi's built-in Anthropic chat catalog, or undefined when this pi does not expose it to extensions. */
+async function builtinAnthropicModels() {
+	try {
+		const { getBuiltinModels } = await import("@earendil-works/pi-ai/providers/all");
+		return getBuiltinModels("anthropic");
+	} catch {
+		return undefined;
+	}
 }

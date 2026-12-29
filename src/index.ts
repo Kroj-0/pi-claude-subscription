@@ -4,6 +4,7 @@ import { resolveConfig } from "./config.ts";
 import { anthropicChatModels, claudeModels, startupModels } from "./models.ts";
 import { applyClaudePrompt } from "./prompt.ts";
 import { API, ClaudeSdkProvider } from "./provider.ts";
+import { excludeNetworkFromReport } from "./report.ts";
 
 export const PROVIDER = "claude-sdk";
 
@@ -13,6 +14,7 @@ export const PROVIDER = "claude-sdk";
  * Claude Code is used only as the authenticated model transport.
  */
 export default async function (pi: ExtensionAPI) {
+	excludeNetworkFromReport();
 	const config = resolveConfig({ cwd: process.cwd(), agentDir: getAgentDir(), env: process.env });
 	const debugPath = process.env.PI_CLAUDE_SDK_DEBUG;
 	const provider = new ClaudeSdkProvider({

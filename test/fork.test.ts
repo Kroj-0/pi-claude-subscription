@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { claudeModels, startupModels } from "../src/models.ts";
+import { excludeNetworkFromReport } from "../src/report.ts";
 
 describe("startup models (fork)", () => {
 	it("offers every chat model of pi's built-in Anthropic catalog", () => {
@@ -22,5 +23,25 @@ describe("startup models (fork)", () => {
 		const snapshot = claudeModels().map((m) => m.id);
 		assert.deepEqual(startupModels(undefined).map((m) => m.id), snapshot);
 		assert.deepEqual(startupModels([]).map((m) => m.id), snapshot);
+	});
+});
+
+describe("diagnostic report (fork)", () => {
+	it("leaves the network out, so the SDK's libc check does no DNS lookups", () => {
+		excludeNetworkFromReport();
+		assert.equal((process.report as any).excludeNetwork, true);
+	});
+
+	it("still reports the libc the SDK reads", { skip: process.platform !== "linux" }, () => {
+		excludeNetworkFromReport();
+		const report = process.report.getReport() as any;
+		assert.ok(report.header);
+		// glibc systems report a version; musl systems report none. Either way the field decides.
+		assert.ok(report.header.glibcVersionRuntime === undefined || typeof report.header.glibcVersionRuntime === "string");
+		assert.equal(report.libuv.some((handle: any) => handle.remoteEndpoint?.host !== undefined && handle.remoteEndpoint.host !== handle.remoteEndpoint.ip_address), false);
+	});
+
+	it("does nothing where process.report is missing", () => {
+		assert.doesNotThrow(() => excludeNetworkFromReport(null));
 	});
 });
